@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 """Six Figs data build.
 
-Reads a pull file from build/source/ and writes data/roles.js for the site.
+Reads the pull files in build/source/ and writes data/roles.js for the site.
 
-    python3 build/build.py                       # newest source file, today's date
-    python3 build/build.py --today 2026-12-12    # set the date the 90 day rule counts from
+    python3 build/build.py                       # newest source files, today's date
+    python3 build/build.py --today 2026-12-28    # set the date the 30 day rule counts from
+
+There are two kinds of source file:
+  * exec-YYYY-MM-DD.json: executive client leadership roles, each one opened on the employer's
+    own site. These make the new section at the top of the list. A role leaves the section when
+    it was posted more than 30 days ago. The site applies the same rule again in the browser, so
+    old roles drop off even when nobody runs this script.
+  * roles-YYYY-MM-DD.json: a wide pull of all functions. The November 2026 pull stays on the
+    site, marked with the date it was checked.
 
 What it does:
+  * puts every role in one of four job types: Creative, Media, CXM or PR (see jobtypes.py)
   * drops employers in EXCLUDE (by employer name or parent company)
-  * drops roles first posted more than 90 days before --today
+  * drops wide pull roles first posted before ARCHIVE_CUTOFF
   * cleans location text (street addresses, office codes)
   * fixes a few employer names
   * writes data/roles.js as window.SF_DATA, the format index.html reads
@@ -16,7 +25,9 @@ What it does:
 Pay is not set here. The site estimates base pay in the browser from level, company
 type, size, city, function and title, marks every estimate EST, and shows the factors.
 A role whose posting lists pay should carry it at index 12 as [lowK, highK]; the site
-then shows it as posted pay, not an estimate.
+then shows it as posted pay, not an estimate. updates-YYYY-MM-DD.json does this for roles that
+were opened again after the pull: {"<posting URL>": {"pay": [lowK, highK], "checked": "date"}}.
+Index 13 is the job type and index 14 is the date of a later check.
 """
 import argparse
 import datetime as dt
@@ -24,11 +35,16 @@ import glob
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jobtypes import TYPES, job_type  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXCLUDE = {"dentsu"}  # employer names or parent companies that Six Figs does not list
+EXCLUDE = set()  # employer names or parent companies that Six Figs does not list, in lower case
 NAME_FIX = {"interpublic": "Interpublic", "gmmb": "GMMB"}
-WINDOW_DAYS = 90
+ARCHIVE_CUTOFF = "2026-09-13"  # first posting date the November 2026 pull goes back to
+EXEC_DAYS = 30  # the executive section holds roles posted in the last 30 days only
 
 US_STATES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
@@ -93,7 +109,10 @@ def main():
     a = ap.parse_args()
     src = a.source or sorted(glob.glob(os.path.join(ROOT, "build", "source", "roles-*.json")))[-1]
     today = dt.date.fromisoformat(a.today)
-    cutoff = today - dt.timedelta(days=WINDOW_DAYS)
+    cutoff = dt.date.fromisoformat(ARCHIVE_CUTOFF)
+    updates = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "build", "source", "updates-*.json"))):
+        updates.update(json.load(open(f, encoding="utf-8")))
 
     j = json.load(open(src, encoding="utf-8"))
     D, META = j["D"], j["META"]
@@ -111,7 +130,15 @@ def main():
         if not r[8] or dt.date.fromisoformat(r[8]) < cutoff:
             n_old += 1
             continue
-        keep.append(list(r))
+        r = list(r)
+        while len(r) < 13:
+            r.append(0)
+        r.append(job_type(r[0], r[2], D["emp"][r[1]]))
+        up = updates.get(r[10])
+        r.append(up["checked"] if up else 0)
+        if up and up.get("pay"):
+            r[12] = up["pay"]
+        keep.append(r)
 
     # re-index employers and metros so the file only carries what it uses
     emp_map, emp = {}, []
@@ -131,8 +158,8 @@ def main():
         r[6] = ""
 
     dropped = dict(META["dropped"])
-    key = "posted more than 90 days ago"
-    dropped[key] = dropped.get(key, 0) + n_old
+    key = "first posted before " + cutoff.strftime("%B ") + str(cutoff.day)
+    dropped[key] = dropped.pop("posted more than 90 days ago", 0) + n_old
     if n_excl:
         dropped["employer Six Figs does not list"] = n_excl
 
@@ -157,7 +184,24 @@ def main():
         "sources": [s for s in META["sources"] if not any(x in s[0].lower() for x in EXCLUDE)],
         "gaps": META["gaps"],
     }
-    out = {"D": {"emp": emp, "et": D["et"], "fn": D["fn"], "mt": mt, "wm": D["wm"], "src": D["src"], "r": keep}, "META": meta}
+
+    # executive section
+    ex_src = sorted(glob.glob(os.path.join(ROOT, "build", "source", "exec-*.json")))[-1]
+    ex = json.load(open(ex_src, encoding="utf-8"))
+    oldest = (today - dt.timedelta(days=EXEC_DAYS)).isoformat()
+    xroles = []
+    for x in ex["roles"]:
+        if x["posted"] < oldest or x["agency"].lower() in EXCLUDE or x["parent"].lower() in EXCLUDE:
+            continue
+        for m in x["metros"]:
+            if m not in mt:
+                mt.append(m)
+        xroles.append([x["id"], x["title"], x["agency"], x["parent"], x["agencyType"], TYPES.index(x["jobType"]), x["level"],
+                       x["loc"], [mt.index(m) for m in x["metros"]], x["mode"], x["posted"], x["pay"] or 0, x["url"], x["openings"]])
+    xroles.sort(key=lambda x: x[10], reverse=True)
+    checked = dt.date.fromisoformat(ex["checked"])
+    meta["exec"] = {"checked": long_date(checked), "days": EXEC_DAYS}
+    out = {"X": xroles, "D": {"emp": emp, "et": D["et"], "fn": D["fn"], "mt": mt, "wm": D["wm"], "src": D["src"], "jt": TYPES, "r": keep}, "META": meta}
     path = os.path.join(ROOT, "data", "roles.js")
     with open(path, "w", encoding="utf-8") as f:
         f.write("/* Six Figs roles. Built " + meta["built"] + " from " + os.path.basename(src) + ". Do not edit; run build/build.py. */\n")
@@ -166,6 +210,14 @@ def main():
         f.write(";\n")
     print("source", os.path.basename(src), "| today", today, "| cutoff", cutoff)
     print("kept", len(keep), "| employers", len(emp), "| dropped as old", n_old, "| excluded employers", n_excl)
+    n = [0] * 4
+    for r in keep:
+        n[r[13]] += 1
+    print("job types", dict(zip(TYPES, n)))
+    n = [0] * 4
+    for x in xroles:
+        n[x[5]] += 1
+    print("executive section", len(xroles), "from", os.path.basename(ex_src), dict(zip(TYPES, n)))
     print("wrote", path, os.path.getsize(path), "bytes")
 
 

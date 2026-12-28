@@ -94,6 +94,25 @@ input::placeholder{color:var(--slate)}
 .ladder .tap{margin-top:30px;font:400 13px/18px var(--body);color:var(--grey)}
 .band{display:block;width:100%;height:64px;margin-top:32px;background:var(--warm)}
 
+/* job types: the four main filters */
+.types{background:var(--warm)}
+.types .wrap{padding-top:28px;padding-bottom:30px}
+.types-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:12px}
+.types-head h2{margin:0;font:700 clamp(24px,3vw,32px)/1.1 var(--display);letter-spacing:-.03em}
+.types-head button{border:0;background:none;font:600 15px/1 var(--body);text-decoration:underline;text-underline-offset:3px;padding:14px 4px;white-space:nowrap}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.type{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--white);padding:22px 22px 20px;min-height:184px;overflow:hidden;transition:background .15s,color .15s}
+.type .nm{font:700 clamp(32px,3.6vw,48px)/1 var(--display);letter-spacing:-.04em}
+.type .ds{margin-top:12px;font:400 15px/21px var(--body);color:var(--soft)}
+.type .ct{margin-top:auto;padding-top:18px;font:700 16px/1 var(--body);color:var(--lime);display:flex;align-items:center;gap:8px}
+.type .mk{position:absolute;right:18px;top:20px;width:28px;height:28px;border-radius:999px;border:2px solid #3A3E46;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--body);color:transparent}
+.type:hover{border-color:var(--lime)}
+.type:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.type[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.type[aria-pressed=true] .ds,.type[aria-pressed=true] .ct{color:var(--ink)}
+.type[aria-pressed=true] .mk{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+.type-chip{border:0;height:44px;border-radius:999px;background:var(--lime);padding:0 16px;font:700 14px/1 var(--body);white-space:nowrap;flex:none}
+
 /* filters */
 .filters{position:sticky;top:0;z-index:20;background:var(--warm);border-bottom:1px solid var(--mist)}
 .filters .wrap{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -101,11 +120,26 @@ input::placeholder{color:var(--slate)}
 .seg button{border:0;background:none;border-radius:999px;padding:0 14px;height:36px;font:600 14px/1 var(--body);white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--white)}
 .sel{position:relative;flex:none}
-.sel select{appearance:none;-webkit-appearance:none;height:44px;border:1px solid var(--mist);border-radius:999px;background:var(--white);padding:0 40px 0 16px;font:500 14px/1 var(--body);max-width:260px;text-overflow:ellipsis}
+.sel select{appearance:none;-webkit-appearance:none;height:44px;border:1px solid var(--mist);border-radius:999px;background:var(--white);padding:0 40px 0 16px;font:500 14px/1 var(--body);max-width:182px;text-overflow:ellipsis}
 .sel::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.sort{display:flex;align-items:center;gap:8px;font:500 14px/1 var(--body);color:var(--slate);flex:none}
+.sort{position:relative;display:flex;align-items:center;gap:8px;font:500 14px/1 var(--body);color:var(--slate);flex:none}
 .sort select{border-radius:10px}
 .clear{border:0;background:none;font:600 14px/1 var(--body);text-decoration:underline;text-underline-offset:3px;padding:10px 6px;flex:none}
+
+/* the two parts of the list */
+.part-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+.part-head h2{margin:10px 0 0;font:700 clamp(28px,3.6vw,40px)/1.06 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.part-head p{margin:12px 0 0;max-width:680px;font:400 16px/24px var(--body);color:var(--slate);text-wrap:pretty}
+.part-head .eyebrow .tick{box-shadow:0 0 0 1px var(--ink)}
+.exec{margin-bottom:64px}
+.exec .sub{display:flex;align-items:baseline;gap:10px;margin:28px 0 12px;font:700 18px/1.2 var(--display)}
+.exec .sub span{font:500 15px/1.2 var(--body);color:var(--slate)}
+.exec .card{border-left:6px solid var(--lime)}
+.exec .cards+.more{margin-top:18px}
+.exec .none{margin-top:20px}
+.older{border-top:2px solid var(--ink);padding-top:32px}
+.older .part-head{margin-bottom:24px}
+.tagline{display:inline-block;margin-left:8px;background:var(--lime);border-radius:4px;padding:2px 6px;font:700 11px/1.4 var(--body);vertical-align:2px;color:var(--ink)}
 
 /* list */
 main.list{padding-top:28px;padding-bottom:80px}
@@ -285,6 +319,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   .hero .wrap{padding-top:28px;gap:36px}
   .steps{grid-template-columns:1fr}
   .details{grid-template-columns:1fr}
+  .type-grid{grid-template-columns:1fr 1fr;gap:10px}
   .card{grid-template-columns:1fr auto;grid-template-areas:"pay save" "main main" "side side";padding:16px}
   .card .paycol{grid-area:pay}
   .card .main{grid-area:main}
@@ -297,18 +332,24 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 @media (max-width:640px){
   .wrap{padding-left:20px;padding-right:20px}
   .search{flex-direction:column;padding:6px}
+  .types .wrap{padding-top:20px;padding-bottom:22px}
+  .type{min-height:150px;padding:16px 16px 14px;border-radius:12px}
+  .type .nm{font-size:29px}
+  .type .ds{margin-top:8px;font-size:13px;line-height:18px}
+  .type .ct{padding-top:12px;font-size:14px}
+  .type .mk{right:12px;top:14px;width:22px;height:22px;font-size:12px}
+  .exec{margin-bottom:44px}
   .search label{padding:0 8px}
   .search .btn-lime{width:100%}
   .filters .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
   .filters .wrap::-webkit-scrollbar{display:none}
-  .sort span{display:none}
   .count b{font-size:32px}
   .alert-row{flex-direction:column}
   .alert-row .btn-ink{width:100%}
   .cols{gap:40px}
   .emp .slab{width:180px;right:-110px}
   .emp .slab2{right:70px}
-  .ladder{padding:20px 16px 16px}
+  .ladder{display:none}  /* the four job types come right after the hero on phones */
   .chart{padding-left:0}
   .bars,.axis{left:0}
   .line100 span{left:auto;right:0}
@@ -322,7 +363,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .drawer,.scrim,.toast,.card{transition:none}
+  .drawer,.scrim,.toast,.card,.type{transition:none}
 }
 </style>
 </head>
@@ -373,26 +414,54 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   <svg class="band" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 1000,0 1000,0 0,50" fill="#050505"/><polygon points="0,50 1000,0 1000,14 0,64" fill="#D7F902"/></svg>
 </section>
 
+<section class="types" id="types" aria-labelledby="typesH">
+  <div class="wrap">
+    <div class="types-head"><h2 id="typesH">Pick your job type</h2><button type="button" id="typeAll" hidden>Show all types</button></div>
+    <div class="type-grid" id="typeGrid" role="group" aria-label="Job type"></div>
+  </div>
+</section>
+
 <div class="filters" id="jobs">
   <div class="wrap" id="filterRow">
+    <button class="type-chip" type="button" id="typeChip" hidden></button>
     <div class="seg" role="group" aria-label="Pay floor" id="paySeg"></div>
     <div class="sel"><select id="lvl" aria-label="Level"></select></div>
     <div class="sel"><select id="fn" aria-label="Function"></select></div>
     <div class="sel"><select id="loc" aria-label="Location"></select></div>
-    <label class="sort"><span>Sort</span><span class="sel"><select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="pay">Highest pay</option><option value="senior">Most senior</option></select></span></label>
-    <button class="clear" type="button" id="clear" hidden>Clear filters</button>
+    <label class="sort"><span class="sr">Sort</span><span class="sel"><select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="pay">Highest pay</option><option value="senior">Most senior</option></select></span></label>
+    <button class="clear" type="button" id="clear" hidden aria-label="Clear all filters">Clear</button>
   </div>
 </div>
 
 <main class="list wrap" aria-label="Roles">
   <noscript><div>Six Figs needs JavaScript to search roles. Turn it on and reload the page.</div></noscript>
   <div id="savedBar"></div>
-  <div class="count-row">
-    <div class="count" aria-live="polite"><b id="count">…</b><span id="countNote">roles</span></div>
-    <div class="estnote"><span class="chip">$ <span class="est">EST</span></span><span>Every range here is a Six Figs estimate. These postings don't list pay, so we estimate base salary from level, company type, size, city, function and title. Open a role to see how.</span></div>
-  </div>
-  <div class="cards" id="cards"></div>
-  <div class="more" id="more"></div>
+  <section class="exec" id="exec" aria-labelledby="execH">
+    <div class="part-head">
+      <div>
+        <div class="eyebrow"><span class="tick"></span>New: executive client roles</div>
+        <h2 id="execH">Lead the client. VP and up.</h2>
+        <p id="execLede"></p>
+      </div>
+      <div class="count" aria-live="polite"><b id="xCount">…</b><span id="xCountNote">roles</span></div>
+    </div>
+    <div id="xCards"></div>
+  </section>
+  <section class="older" id="older" aria-labelledby="olderH">
+    <div class="part-head">
+      <div>
+        <div class="eyebrow"><span class="tick"></span><span id="olderEye">Checked in November</span></div>
+        <h2 id="olderH">All $100K+ roles, every function</h2>
+        <p id="olderLede"></p>
+      </div>
+    </div>
+    <div class="count-row">
+      <div class="count" aria-live="polite"><b id="count">…</b><span id="countNote">roles</span></div>
+      <div class="estnote"><span class="chip">$ <span class="est">EST</span></span><span>EST means a Six Figs estimate of base salary, from level, company type, size, city, function and title. Open a role to see how. A range with no mark comes from the posting.</span></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="more" id="more"></div>
+  </section>
 </main>
 
 <section class="how" id="how" aria-labelledby="howH">
@@ -400,7 +469,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     <div class="eyebrow"><span class="tick"></span>How it works</div>
     <h2 id="howH">Pay up front. Checked at the source. Intros when you want one.</h2>
     <div class="steps">
-      <div class="step"><div class="no">01</div><h3>See the pay first</h3><p>Every role shows a base salary range. When the posting doesn't list one, we estimate it, mark it <span class="est">EST</span>, and show the factors behind it.</p></div>
+      <div class="step"><div class="no">01</div><h3>See the pay first</h3><p>Every role shows a base salary range. When we don't have it from the posting, we estimate it, mark it <span class="est">EST</span>, and show the factors behind it.</p></div>
       <div class="step"><div class="no">02</div><h3>Checked at the source</h3><p id="howChecked">Every role was open on the employer's own career site when we checked it. Roles fill fast, so confirm on the posting before you apply. A role found on more than one site appears once.</p></div>
       <div class="step dark"><div class="no">03</div><h3>Ask for an intro</h3><p>Want more than a cold application? Raise your hand. We talk with you first and introduce you to the hiring team only with your OK. You never pay.</p><button class="btn-lime" type="button" data-intro="">Raise your hand</button></div>
     </div>
@@ -536,7 +605,17 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     if (/\b(associate|coordinator|assistant|junior|jr\.?)\b/i.test(t)) return [0.92, 'Junior title'];
     return [1, null];
   }
+  /* the four job types; the order matches D.jt in data/roles.js */
+  var TYPES = [
+    { n: 'Creative', d: 'Creative, brand, design, account and health agency roles' },
+    { n: 'Media', d: 'Planning, buying, search, social, commerce and ad sales' },
+    { n: 'CXM', d: 'CRM, loyalty, customer data and digital experience' },
+    { n: 'PR', d: 'Public relations, communications and influencer' }
+  ];
+  var XLV = { 'Chief': 'Chief', 'EVP': 'EVP', 'SVP': 'SVP', 'VP': 'VP', 'Managing director': 'MD', 'Group director': 'Group Dir.' };
   function med(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+  function longDate(iso) { var d = new Date(iso + 'T12:00:00'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function daysAgo(iso) { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.parse(iso + 'T00:00:00Z')) / 864e5); }
   function dayLabel(iso, withYear) { var d = new Date(iso + 'T12:00:00'); return MON[d.getMonth()] + ' ' + d.getDate() + (withYear ? ', ' + d.getFullYear() : ''); }
 
   var D = DATA.D, META = DATA.META;
@@ -559,7 +638,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     var mode = D.wm[a[7]], loc = a[4] || metro;
     return {
       i: i, t: a[0], e: a[1], en: e[0], par: e[1] || '', et: et, etName: ET_N[et], f: f, fnName: D.fn[f], s: s, lvl: LVL[s], lvlShort: LVL_SHORT[s],
-      loc: loc, m: a[5], metro: metro, w: a[7], mode: mode, d: a[8], src: D.src[a[9]], u: /^https?:\/\//i.test(a[10] || '') ? a[10] : '', ev: (a[11] || '').trim(),
+      jt: a[13], ck: a[14] ? longDate(a[14]) : META.pulled, again: a[14] || '',
+      loc: loc, ms: [a[5]], metro: metro, w: a[7], mode: mode, d: a[8], src: D.src[a[9]], u: /^https?:\/\//i.test(a[10] || '') ? a[10] : '', ev: (a[11] || '').trim(),
       rg: metro.indexOf('Nearshore') === 0 ? 1 : 0, lo: lo, hi: hi, mid: (lo + hi) / 2, est: !pp, factors: factors,
       payLabel: money(lo) + '–' + money(hi), where: loc + (mode ? ' · ' + mode : ''),
       li: 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(a[0] + ' ' + e[0]) + '&location=United%20States',
@@ -567,13 +647,35 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     };
   });
   var R = ALL.filter(function (r) { return r.mid >= FLOOR; });
+
+  /* executive client roles: posted in the last 30 days, counted again on each visit */
+  var XM = META.exec || { days: 30, checked: '' };
+  var xl = {};
+  (DATA.X || []).forEach(function (x) { if (x[11]) (xl[x[6]] = xl[x[6]] || []).push(x[11]); });
+  var XR = (DATA.X || []).filter(function (x) { return daysAgo(x[10]) <= XM.days; }).map(function (x) {
+    var pp = x[11], like = xl[x[6]] || (DATA.X || []).map(function (y) { return y[11]; }).filter(Boolean), w = D.wm.indexOf(x[9]);
+    var lo = pp ? Math.round(pp[0]) : r5(med(like.map(function (p) { return p[0]; }))), hi = pp ? Math.round(pp[1]) : r5(med(like.map(function (p) { return p[1]; })));
+    var gd = x[6] === 'Group director', loc = x[7];
+    return {
+      i: x[0], x: true, t: x[1], e: -1, en: x[2], par: x[3] || '', et: -1, etName: x[4] + ' agency', f: 6, fnName: D.fn[6], s: gd ? 3 : 4,
+      lvl: x[6], lvlShort: XLV[x[6]] || x[6], jt: x[5], ck: XM.checked, loc: loc, ms: x[8], w: w < 0 ? 0 : w, mode: x[9] || '', d: x[10],
+      u: /^https:\/\//i.test(x[12]) ? x[12] : '', ev: '', rg: 0, lo: lo, hi: hi, mid: (lo + hi) / 2, est: !pp, factors: [], like: like.length,
+      open: x[13] || 1, payLabel: lo === hi ? money(lo) : money(lo) + '–' + money(hi),
+      where: loc + (x[9] && !(x[9] === 'Remote' && /remote/i.test(loc)) ? ' · ' + x[9] : ''),
+      li: 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(x[1] + ' ' + x[2]) + '&location=United%20States',
+      txt: (x[1] + ' ' + x[2] + ' ' + x[3] + ' ' + loc + ' ' + x[8].map(function (m) { return D.mt[m]; }).join(' ') + ' ' + x[4] + ' ' + x[6] + ' ' + D.fn[6]).toLowerCase()
+    };
+  });
+  var Q = XR.concat(R);
   var BYI = {};
-  R.forEach(function (r) { BYI[r.i] = r; });
+  Q.forEach(function (r) { BYI[r.i] = r; });
+  function rid(v) { return /^\d+$/.test(v) ? +v : v; }
+  function flat(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
   var under = ALL.length - R.length;
   var empSet = {};
-  R.forEach(function (r) { empSet[r.e] = 1; });
+  Q.forEach(function (r) { empSet[flat(r.en)] = 1; });
   var nEmp = Object.keys(empSet).length;
-  var metros = D.mt.map(function (n, i) { return { i: i, n: n, c: R.filter(function (r) { return r.m === i; }).length }; })
+  var metros = D.mt.map(function (n, i) { return { i: i, n: n, c: Q.filter(function (r) { return r.ms.indexOf(i) !== -1; }).length }; })
     .filter(function (x) { return x.c && x.n.indexOf('Nearshore') !== 0 && x.n !== 'Remote (US)' && x.n !== 'Other US'; })
     .sort(function (a, b) { return b.c - a.c; });
   var us = R.filter(function (r) { return !r.rg; });
@@ -606,17 +708,18 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   };
 
   /* ---------- state ---------- */
-  var S = { qT: [], pay: FLOOR, lvl: '-1', fn: '-1', loc: '', sort: 'new', shown: 20, saved: store.get(), savedOnly: false, detail: null, alertFns: [] };
+  var S = { jt: -1, xAll: false, qT: [], pay: FLOOR, lvl: '-1', fn: '-1', loc: '', sort: 'new', shown: 20, saved: store.get(), savedOnly: false, detail: null, alertFns: [] };
 
   function pass(r, skip) {
     if (S.savedOnly) return S.saved.indexOf(r.i) !== -1;
+    if (skip !== 'jt' && S.jt !== -1 && r.jt !== S.jt) return false;
     if (skip !== 'pay' && S.pay && r.mid < S.pay) return false;
     if (skip !== 'lvl' && S.lvl !== '-1' && r.s !== +S.lvl) return false;
     if (skip !== 'fn' && S.fn !== '-1' && r.f !== +S.fn) return false;
     if (skip !== 'loc' && S.loc) {
       if (S.loc === 'remote') { if (r.w !== 1 || r.rg) return false; }
       else if (S.loc === 'intl') { if (!r.rg) return false; }
-      else if (r.m !== +S.loc) return false;
+      else if (r.ms.indexOf(+S.loc) === -1) return false;
     }
     for (var k = 0; k < S.qT.length; k++) if (r.txt.indexOf(S.qT[k]) === -1) return false;
     return true;
@@ -625,8 +728,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 
   /* ---------- hero ---------- */
   function renderHero() {
-    $('eyebrow').textContent = fmt(R.length) + ' roles · checked open ' + META.pulled;
-    $('stats').innerHTML = [[fmt(R.length), 'roles at an est. $100K+'], [fmt(nEmp), 'employers hiring'], [fmt(metros.length), 'US metros, plus remote']]
+    $('eyebrow').textContent = XR.length ? fmt(XR.length) + ' new executive roles · checked ' + XM.checked : fmt(R.length) + ' roles · checked open ' + META.pulled;
+    $('stats').innerHTML = [[fmt(Q.length), 'roles at $100K+, posted or est.'], [fmt(nEmp), 'employers'], [fmt(metros.length), 'US metros, plus remote']]
       .map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('');
     if (!ladder.length) return;
     var max = Math.max(360, Math.ceil(Math.max.apply(null, ladder.map(function (b) { return b.mid; })) / 20) * 20 + 20), H = 150;
@@ -642,7 +745,19 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   }
 
   /* ---------- filters and list ---------- */
-  function countBy(skip, key) { var m = {}; R.forEach(function (r) { if (pass(r, skip)) { var k = key(r); m[k] = (m[k] || 0) + 1; } }); return m; }
+  function countBy(skip, key) { var m = {}; Q.forEach(function (r) { if (pass(r, skip)) [].concat(key(r)).forEach(function (k) { m[k] = (m[k] || 0) + 1; }); }); return m; }
+  function renderTypes() {
+    var tc = countBy('jt', function (r) { return r.jt; });
+    $('typeGrid').innerHTML = TYPES.map(function (t, i) {
+      var n = S.savedOnly ? 0 : tc[i] || 0;
+      return '<button type="button" class="type" data-type="' + i + '" aria-pressed="' + (S.jt === i && !S.savedOnly) + '"><span class="mk" aria-hidden="true">✓</span><span class="nm">' + t.n + '</span><span class="ds">' + t.d + '</span>' +
+        (S.savedOnly ? '' : '<span class="ct">' + fmt(n) + (n === 1 ? ' role' : ' roles') + '</span>') + '</button>';
+    }).join('');
+    var on = S.jt !== -1 && !S.savedOnly;
+    $('typeAll').hidden = !on;
+    $('typeChip').hidden = !on;
+    if (on) { $('typeChip').textContent = TYPES[S.jt].n + '  ✕'; $('typeChip').setAttribute('aria-label', 'Remove the ' + TYPES[S.jt].n + ' filter'); }
+  }
   function fnOrder() { var fc = countBy('fn', function (r) { return r.f; }); return { fc: fc, order: D.fn.map(function (n, i) { return i; }).sort(function (a, b) { return (fc[b] || 0) - (fc[a] || 0); }) }; }
   function options(sel, list, val) { sel.innerHTML = list.map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === val ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join(''); }
   function renderFilters() {
@@ -653,40 +768,59 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     options($('lvl'), [{ v: '-1', label: 'Any level' }].concat(LVL.map(function (n, i) { return { v: String(i), label: n + ' (' + fmt(lc[i] || 0) + ')' }; }).filter(function (o, i) { return lc[i]; })), S.lvl);
     var fo = fnOrder();
     options($('fn'), [{ v: '-1', label: 'Any function' }].concat(fo.order.filter(function (i) { return fo.fc[i]; }).map(function (i) { return { v: String(i), label: D.fn[i] + ' (' + fmt(fo.fc[i]) + ')' }; })), S.fn);
-    var mc = countBy('loc', function (r) { return r.m; });
-    var remoteN = R.filter(function (r) { return pass(r, 'loc') && r.w === 1 && !r.rg; }).length;
-    var intlN = R.filter(function (r) { return pass(r, 'loc') && r.rg; }).length;
+    var mc = countBy('loc', function (r) { return r.ms; });
+    var remoteN = Q.filter(function (r) { return pass(r, 'loc') && r.w === 1 && !r.rg; }).length;
+    var intlN = Q.filter(function (r) { return pass(r, 'loc') && r.rg; }).length;
     var lo = [{ v: '', label: 'Anywhere' }, { v: 'remote', label: 'Remote, US (' + fmt(remoteN) + ')' }]
       .concat(metros.map(function (x) { return { v: String(x.i), label: x.n + ' (' + fmt(mc[x.i] || 0) + ')' }; }));
     if (intlN) lo.push({ v: 'intl', label: 'Outside the US (' + fmt(intlN) + ')' });
     options($('loc'), lo, S.loc);
     $('sort').value = S.sort;
-    $('clear').hidden = !(S.qT.length || S.lvl !== '-1' || S.fn !== '-1' || S.loc || S.pay !== FLOOR);
+    $('clear').hidden = !(S.qT.length || S.lvl !== '-1' || S.fn !== '-1' || S.loc || S.jt !== -1 || S.pay !== FLOOR);
   }
   function cardHTML(r) {
     var sv = S.saved.indexOf(r.i) !== -1;
     var save = '<button type="button" class="save" data-save="' + r.i + '" aria-pressed="' + sv + '" aria-label="' + (sv ? 'Remove from saved' : 'Save role') + '">' + BM + '</button>';
     return '<article class="card">' +
-      '<div class="paycol"><span class="pay">' + esc(r.payLabel) + (r.est ? '<span class="est">EST</span>' : '') + '</span><span class="pay-sub">base salary / year</span></div>' +
-      '<div class="main"><h3><button type="button" data-open="' + r.i + '">' + esc(r.t) + '</button></h3><div class="meta"><b>' + esc(r.en) + '</b> · ' + esc(r.where) + '</div></div>' +
+      '<div class="paycol"><span class="pay">' + esc(r.payLabel) + (r.est ? '<span class="est">EST</span>' : '') + '</span><span class="pay-sub">base salary / year' + (r.est || !r.x ? '' : ', posted') + '</span></div>' +
+      '<div class="main"><h3><button type="button" data-open="' + r.i + '">' + esc(r.t) + '</button>' + (r.again ? '<span class="tagline">Still open ' + dayLabel(r.again) + '</span>' : '') + '</h3><div class="meta"><b>' + esc(r.en) + '</b>' + (r.x && r.par && r.par !== r.en ? ' (' + esc(r.par) + ')' : '') + ' · ' + esc(r.where) + (r.open > 1 ? ' · ' + r.open + ' openings' : '') + '</div></div>' +
       '<div class="side"><span class="lvl">' + esc(r.lvlShort) + '</span><span class="when">Posted ' + dayLabel(r.d) + '</span>' + save + '</div>' +
       save.replace('class="save"', 'class="save save-m"') +
       '</article>';
+  }
+  function rank(r) { return r.x ? { 'Chief': 6, 'EVP': 5, 'SVP': 4, 'Managing director': 3, 'Client lead': 2.5, 'VP': 2 }[r.lvl] || 1 : 0; }
+  function renderExec() {
+    var rows = sorted(XR.filter(function (r) { return pass(r); })), h = '', cap = S.xAll ? 1e4 : 8;
+    $('exec').hidden = !XR.length || (S.savedOnly && !rows.length);
+    $('xCount').textContent = fmt(rows.length);
+    $('xCountNote').textContent = rows.length === 1 ? 'role' : 'roles';
+    if (!rows.length) h = '<div class="empty none">No executive client roles match these filters. Clear a filter, or see the wider list below.</div>';
+    else if (S.sort === 'new') {
+      var wk = rows.filter(function (r) { return daysAgo(r.d) <= 7; }), rest = rows.filter(function (r) { return daysAgo(r.d) > 7; });
+      if (wk.length) h += '<div class="sub">Last 7 days <span>' + wk.length + (wk.length === 1 ? ' role' : ' roles') + '</span></div><div class="cards">' + wk.slice(0, cap).map(cardHTML).join('') + '</div>';
+      var room = Math.max(0, cap - wk.length) || (wk.length ? 0 : cap);
+      if (rest.length && room) h += '<div class="sub">8 to ' + XM.days + ' days <span>' + rest.length + (rest.length === 1 ? ' role' : ' roles') + '</span></div><div class="cards">' + rest.slice(0, room).map(cardHTML).join('') + '</div>';
+    } else h = '<div class="cards" style="margin-top:24px">' + rows.slice(0, cap).map(cardHTML).join('') + '</div>';
+    if (rows.length > cap) h += '<div class="more"><button type="button" class="btn-ink" id="showExec">Show all ' + fmt(rows.length) + ' executive roles</button></div>';
+    $('xCards').innerHTML = h;
   }
   function sorted(rows) {
     var by = {
       'new': function (a, b) { return (b.d || '').localeCompare(a.d || '') || b.mid - a.mid; },
       pay: function (a, b) { return b.mid - a.mid || (b.d || '').localeCompare(a.d || ''); },
-      senior: function (a, b) { return b.s - a.s || b.mid - a.mid; }
+      senior: function (a, b) { return b.s - a.s || rank(b) - rank(a) || b.mid - a.mid; }
     }[S.sort];
     return rows.sort(by);
   }
   function renderList() {
+    renderTypes();
     renderFilters();
+    renderExec();
     var rows = sorted(R.filter(function (r) { return pass(r); }));
     $('count').textContent = fmt(rows.length);
     $('countNote').textContent = S.savedOnly ? 'saved roles' : rows.length === 1 ? 'role' : 'roles';
     $('savedBar').innerHTML = S.savedOnly ? '<div class="saved-bar"><span>Your saved roles</span><button type="button" id="exitSaved">Back to all roles</button></div>' : '';
+    $('older').hidden = S.savedOnly && !rows.length && XR.some(function (r) { return pass(r); });
     if (!rows.length) {
       $('cards').innerHTML = '<div class="empty">' + (S.savedOnly ? 'No saved roles yet. Tap the bookmark on any role to keep it here.' : 'No roles match. Try a lower pay floor or clear a filter.') + '</div>';
     } else {
@@ -699,13 +833,17 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 
   /* ---------- how it works ---------- */
   function renderHow() {
-    $('howChecked').textContent = 'Every role was open on the employer\'s own career site on ' + META.pulled + ', and was first posted on or after ' + META.cutoff + '. Roles fill fast, so confirm on the posting before you apply. A role found on more than one site appears once.';
-    $('footNote').textContent = 'Every role was checked open on the employer\'s own site on ' + META.pulled + ' and first posted on or after ' + META.cutoff + '. Ranges marked EST are Six Figs estimates.';
+    $('execLede').textContent = 'VP, SVP, EVP, managing director, group director and chief client officer roles at US agencies. Each one was posted in the last ' + XM.days + ' days and was open on the employer\'s own site on ' + XM.checked + '.';
+    $('olderLede').textContent = 'These were open on the employer\'s own site on ' + META.pulled + '. Some will be filled by now, so confirm on the posting before you apply.';
+    $('howChecked').textContent = 'Every executive client role was open on the employer\'s own site on ' + XM.checked + '. The wider list was open on ' + META.pulled + ', and first posted on or after ' + META.cutoff + '. Roles fill fast, so confirm on the posting before you apply.';
+    $('footNote').textContent = 'Executive client roles were checked open on the employer\'s own site on ' + XM.checked + '. All other roles were checked on ' + META.pulled + '. Ranges marked EST are Six Figs estimates.';
     $('bands').innerHTML = LVL.map(function (n, i) { return '<div><span>' + n + '</span><span>' + money(BASE[i][0]) + '–' + money(BASE[i][1]) + '</span></div>'; }).join('');
     var dropped = Object.keys(META.dropped).map(function (k) { return [k, META.dropped[k]]; });
     if (under) dropped.push(['estimated base under $100K', under]);
     dropped.sort(function (a, b) { return b[1] - a[1]; });
-    var h = '<p>The pull on ' + esc(META.pulled) + ' read ' + fmt(META.raw) + ' postings from employer career sites and job boards. Today ' + fmt(R.length) + ' roles across ' + fmt(nEmp) + ' employers make the cut. Every listing links to the employer\'s own posting.</p>';
+    var h = '<p><b style="color:#050505">Executive client roles.</b> On ' + esc(XM.checked) + ' we read the career sites of Omnicom, dentsu and WPP agencies and about 190 independent agency career pages. We used the job search engine HiringCafe to find more, then checked each role on the employer\'s own site. A role leaves this part of the list 30 days after it was posted. The Publicis Groupe careers site did not load that day, so its roles are missing here.</p>';
+    h += '<p><b style="color:#050505">The four job types.</b> The job title decides first, then the function. Client, strategy, project and analytics roles take the type their agency is known for. Health agency roles are in Creative unless the title says media, CXM or PR.</p>';
+    h += '<p><b style="color:#050505">All other roles.</b> The pull on ' + esc(META.pulled) + ' read ' + fmt(META.raw) + ' postings from employer career sites and job boards. ' + fmt(R.length) + ' roles made the cut. Every listing links to the employer\'s own posting.</p>';
     h += '<h4>Removed because</h4><div class="rows">' + dropped.map(function (x) { return '<div><span>' + esc(x[0].charAt(0).toUpperCase() + x[0].slice(1)) + '</span><span>' + fmt(x[1]) + '</span></div>'; }).join('') + '</div>';
     h += '<h4>Sources</h4><ul class="srcs">' + META.sources.map(function (s) { return '<li><b>' + (s[2] ? '<a href="' + esc(s[2]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + '.</b> ' + esc(s[1]) + '</li>'; }).join('') + '</ul>';
     h += '<h4>Not covered yet</h4><div class="gaps">' + META.gaps.map(function (g) { return '<a href="' + esc(g[4]) + '" target="_blank" rel="noopener">' + esc(g[0]) + '</a>'; }).join('') + '</div>';
@@ -724,17 +862,19 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     var r = BYI[i]; if (!r) return;
     S.detail = i; lastFocus = lastFocus || document.activeElement;
     var sv = S.saved.indexOf(r.i) !== -1;
-    var more = R.filter(function (x) { return x.e === r.e && x.i !== r.i; }).sort(function (a, b) { return (b.d || '').localeCompare(a.d || ''); }).slice(0, 3);
+    var more = Q.filter(function (x) { return flat(x.en) === flat(r.en) && x.i !== r.i; }).sort(function (a, b) { return (b.d || '').localeCompare(a.d || ''); }).slice(0, 3);
     var sym = { up: '↑', down: '↓', base: '●', flat: '–' }, note = { up: 'raises', down: 'lowers', base: 'starting band', flat: 'neutral' };
-    var facts = [['Level', r.lvl], ['Function', r.fnName], ['Work style', r.mode || 'Not stated'], ['Posted', dayLabel(r.d, true)], ['Company type', r.etName], ['Checked open', META.pulled]];
+    var facts = [['Level', r.lvl], ['Job type', TYPES[r.jt].n], ['Function', r.fnName], ['Work style', r.mode || 'Not stated'], ['Posted', dayLabel(r.d, true)], ['Company type', r.etName], ['Checked open', r.ck]];
+    if (r.open > 1) facts.push(['Openings', r.open + ' postings']);
+    if (facts.length % 2) facts.push(['Pay', r.est ? 'Six Figs estimate' : 'From the posting']);
     var h = '<div class="d-top"><div class="d-bar"><button type="button" class="ibtn" id="dClose" aria-label="Close">✕</button><div><button type="button" class="ibtn" id="dCopy">Copy link</button><button type="button" class="ibtn" id="dSave" aria-pressed="' + sv + '">' + BM.replace('currentColor', '#D7F902') + (sv ? 'Saved' : 'Save') + '</button></div></div>' +
       '<div class="d-emp">' + esc(r.en) + (r.par && r.par !== r.en ? ' <span>· ' + esc(r.par) + '</span>' : '') + '</div><h2 id="dTitle">' + esc(r.t) + '</h2><div class="d-where">' + esc(r.where) + '</div></div>';
     h += '<div class="d-body"><div class="paycard"><div class="k"><span>Base salary / year</span>' + (r.est ? '<span class="est">EST · Six Figs estimate</span>' : '<span class="est">From the posting</span>') + '</div><div class="big">' + esc(r.payLabel) + '</div>' +
-      (r.est ? '<p>The posting doesn\'t list pay, so this is our estimate. Check the posting for the official range.</p>' : '') + '</div>';
-    if (r.est) h += '<div class="box"><h3>How we estimated it</h3>' + r.factors.map(function (f) { return '<div class="factor"><i aria-hidden="true">' + sym[f.d] + '</i><span>' + esc(f.label) + '</span><em>' + note[f.d] + '</em></div>'; }).join('') + '</div>';
+      (r.est ? '<p>' + (r.x ? 'The posting doesn\'t list pay. This is the middle of the posted ranges for ' + r.like + ' other ' + (r.lvl === 'Client lead' ? 'executive' : esc(/director/.test(r.lvl) ? r.lvl.toLowerCase() : r.lvl)) + ' roles in this section.' : 'We don\'t have pay from this posting, so this is our estimate. Check the posting for the official range.') + '</p>' : '') + '</div>';
+    if (r.est && r.factors.length) h += '<div class="box"><h3>How we estimated it</h3>' + r.factors.map(function (f) { return '<div class="factor"><i aria-hidden="true">' + sym[f.d] + '</i><span>' + esc(f.label) + '</span><em>' + note[f.d] + '</em></div>'; }).join('') + '</div>';
     h += '<div class="d-actions">' + (r.u ? '<a class="btn-ink" href="' + esc(r.u) + '" target="_blank" rel="noopener">Apply on ' + esc(r.en) + '\'s site <span aria-hidden="true">↗</span></a>' : '') +
       '<button type="button" class="btn-line" id="dIntro">Ask for an intro instead</button>' +
-      '<div class="d-note"><span>Checked open ' + esc(META.pulled) + '. Roles fill fast, so confirm on the posting.</span><a href="' + esc(r.li) + '" target="_blank" rel="noopener">Find it on LinkedIn ↗</a></div></div>';
+      '<div class="d-note"><span>Checked open ' + esc(r.ck) + '. Roles fill fast, so confirm on the posting.</span><a href="' + esc(r.li) + '" target="_blank" rel="noopener">Find it on LinkedIn ↗</a></div></div>';
     h += '<div class="facts">' + facts.map(function (f) { return '<div><small>' + f[0] + '</small><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>';
     if (r.ev) h += '<div class="box"><h3>Why it\'s listed: supports US teams</h3><div style="font-size:14px;color:#5B6068">From the posting: "' + esc(r.ev) + '"</div></div>';
     if (more.length) h += '<div class="d-more"><h3>More at ' + esc(r.en) + '</h3>' + more.map(function (x) { return '<button type="button" class="mini" data-open="' + x.i + '"><b>' + esc(x.t) + '</b><span><span class="p">' + esc(x.payLabel) + (x.est ? ' EST' : '') + '</span>' + esc(x.where) + '</span></button>'; }).join('') + '</div>';
@@ -793,7 +933,9 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   $('fn').addEventListener('change', function (e) { set({ fn: e.target.value }); });
   $('loc').addEventListener('change', function (e) { set({ loc: e.target.value }); });
   $('sort').addEventListener('change', function (e) { S.sort = e.target.value; renderList(); });
-  $('clear').addEventListener('click', function () { $('q').value = ''; set({ qT: [], lvl: '-1', fn: '-1', loc: '', pay: FLOOR }); });
+  $('typeAll').addEventListener('click', function () { set({ jt: -1 }); });
+  $('typeChip').addEventListener('click', function () { set({ jt: -1 }); });
+  $('clear').addEventListener('click', function () { $('q').value = ''; set({ jt: -1, qT: [], lvl: '-1', fn: '-1', loc: '', pay: FLOOR }); });
   $('menuBtn').addEventListener('click', function () { var m = $('menu'); var on = !m.classList.contains('open'); m.classList.toggle('open', on); this.setAttribute('aria-expanded', String(on)); });
   function showSaved() { S.savedOnly = true; S.shown = 20; renderList(); go('jobs'); }
   $('savedBtn').addEventListener('click', showSaved);
@@ -806,9 +948,17 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   document.addEventListener('click', function (e) {
     var t = e.target;
     var g = t.closest('[data-go]'); if (g) { e.preventDefault(); if (g.getAttribute('data-go') === 'jobs') { S.savedOnly = false; renderList(); } go(g.getAttribute('data-go')); return; }
+    var ty = t.closest('[data-type]'); if (ty) {
+      var tn = +ty.getAttribute('data-type');
+      set({ jt: S.jt === tn && !S.savedOnly ? -1 : tn });
+      var again = document.querySelector('[data-type="' + tn + '"]'); if (again) again.focus({ preventScroll: true });
+      if ($('exec').getBoundingClientRect().top > window.innerHeight * 0.8) go('types');
+      return;
+    }
+    if (t.id === 'showExec') { S.xAll = true; renderExec(); return; }
     var p = t.closest('[data-pay]'); if (p) { set({ pay: +p.getAttribute('data-pay') }); return; }
-    var sv = t.closest('[data-save]'); if (sv) { e.stopPropagation(); toggleSave(+sv.getAttribute('data-save')); return; }
-    var o = t.closest('[data-open]'); if (o) { openDetail(+o.getAttribute('data-open')); return; }
+    var sv = t.closest('[data-save]'); if (sv) { e.stopPropagation(); toggleSave(rid(sv.getAttribute('data-save'))); return; }
+    var o = t.closest('[data-open]'); if (o) { openDetail(rid(o.getAttribute('data-open'))); return; }
     var ch = t.closest('[data-chip]'); if (ch) { var i = +ch.getAttribute('data-chip'); S.alertFns = S.alertFns.indexOf(i) !== -1 ? S.alertFns.filter(function (x) { return x !== i; }) : S.alertFns.concat(i); renderChips(); return; }
     var it = t.closest('[data-intro]'); if (it) { e.preventDefault(); openIntro(null); return; }
     var cl = t.closest('[data-close]'); if (cl) { closeModal(cl.getAttribute('data-close')); return; }
@@ -857,8 +1007,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 
   /* ---------- start ---------- */
   renderHero(); renderHow(); renderChips(); renderList();
-  var hm = (location.hash || '').match(/^#role-(\d+)$/);
-  if (hm && BYI[+hm[1]]) openDetail(+hm[1], false);
+  var hm = (location.hash || '').match(/^#role-(x[0-9a-f]+|\d+)$/);
+  if (hm && BYI[rid(hm[1])]) openDetail(rid(hm[1]), false);
   else if (location.hash === '#intro') openIntro(null);
 })();
 </script>
