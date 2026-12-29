@@ -22,7 +22,8 @@ Jobs that pay $100K+. Live at https://sixfigs.apostrophie.org. An Apostrophie co
 - Wide list: the November 2026 pull, first posted on or after September 13, 2026. The page says when it was checked.
 - Every role has one job type: Creative, Media, CXM or PR.
 - Employers in `EXCLUDE` in `build/build.py` are not listed.
-- Pay: when a posting lists pay, put it at index 12 of the role as `[lowK, highK]` and the site shows it as posted pay. Otherwise the site estimates base pay, marks it EST and shows the factors. Roles with an estimated midpoint under $100K are not shown.
+- Pay: when a posting lists pay, put it at index 12 of the role as `[lowK, highK]` and the site shows it as posted pay. Otherwise the site estimates base pay, marks it EST and shows the factors. Roles with a midpoint under $100K are not shown.
+- Agency estimates use their own bands (`BASE_AG` and `titleAg` in `index.html`). They follow 931 agency postings that listed pay on December 28, 2026. Check them again at each wide pull.
 
 ## Forms
 Intro requests, employer requests and alert signups open the visitor's email app with a message to jason@apostrophie.org. Nothing sends until the visitor sends it. No data is stored.

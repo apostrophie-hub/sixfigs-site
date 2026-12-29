@@ -479,7 +479,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
         <div class="det">
           <p>We start from a base salary band for the role's level. Then we adjust it for the type of company, its size, the city, the function and signals in the title like "Group", "Head of" or "Senior". Ranges are rounded to the nearest $5K. Always check the posting for the official number.</p>
           <div class="rows" id="bands"></div>
-          <p style="margin-top:12px">Starting bands: holding company agency, mid size, national average. Each adjustment moves the band about 8% down to 18% up.</p>
+          <p style="margin-top:12px">These are starting bands, before any adjustment. The agency bands follow 931 agency postings that listed pay on December 28, 2026. Company type, size, city and function each move a band by up to 20%. Agency titles can move it more, because an SVP or EVP earns well above a VP.</p>
         </div>
       </details>
       <details>
@@ -572,6 +572,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 
   /* ---------- pay model (all pay in $K, annual base) ---------- */
   var BASE = [[55, 75], [80, 115], [100, 140], [140, 200], [200, 300]];
+  /* agencies pay less than platforms and brands. These bands and titles follow 931 agency postings that listed pay on December 28, 2026 */
+  var BASE_AG = [[55, 70], [77, 99], [79, 101], [125, 157], [130, 174]];
   var LVL = ['Entry level', 'Senior IC', 'Manager', 'Director', 'VP and up'];
   var LVL_SHORT = ['Entry', 'Senior IC', 'Manager', 'Director', 'VP+'];
   var ET_K = [1.0, 0.97, 1.15, 1.2, 1.15, 1.12];
@@ -605,6 +607,26 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     if (/\b(associate|coordinator|assistant|junior|jr\.?)\b/i.test(t)) return [0.92, 'Junior title'];
     return [1, null];
   }
+  function titleAg(t, s) {
+    if (s === 4) {
+      if (/\b(evp|executive vice president)\b/i.test(t)) return [1.55, 'EVP title'];
+      if (/\b(svp|senior vice president)\b/i.test(t)) return [1.3, 'SVP title'];
+      if (/\b(chief|managing director|head of)\b/i.test(t) || /(^|[^e] )president\b/i.test(t)) return [1.25, 'Executive title'];
+      return [1, null];
+    }
+    if (s === 3) {
+      if (/\b(associate|assoc\.?)\b/i.test(t)) return [0.85, '"Associate" title'];
+      if (/\b(group|senior|sr\.?|executive)\b/i.test(t)) return [1.16, 'Senior or group director title'];
+      return [1, null];
+    }
+    if (s === 2) {
+      if (/\b(associate|assistant)\b/i.test(t)) return [0.85, 'Associate title'];
+      if (/\b(group|senior|sr\.?|lead|principal|supervisor)\b/i.test(t)) return [1.07, 'Senior title'];
+      return [1, null];
+    }
+    if (/\b(associate|coordinator|assistant|junior|jr\.?)\b/i.test(t)) return [0.92, 'Junior title'];
+    return [1, null];
+  }
   /* the four job types; the order matches D.jt in data/roles.js */
   var TYPES = [
     { n: 'Creative', d: 'Creative, brand, design, account and health agency roles' },
@@ -629,10 +651,10 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   }
   var ALL = D.r.map(function (a, i) {
     var e = D.emp[a[1]], metro = D.mt[a[5]], s = a[3], et = e[2], f = a[2];
-    var mk = metroK(metro), sk = sizeOf(a[1]), tk = titleK(a[0]);
+    var mk = metroK(metro), sk = sizeOf(a[1]), ag = et < 2, tk = ag ? titleAg(a[0], s) : titleK(a[0]), bd = (ag ? BASE_AG : BASE)[s];
     var ek = ET_K[et], fk = FN_K[f] || 1, k = ek * fk * mk[0] * sk[0] * tk[0];
     var pp = Array.isArray(a[12]) ? a[12] : null;
-    var lo = pp ? pp[0] : r5(BASE[s][0] * k), hi = pp ? pp[1] : r5(BASE[s][1] * k);
+    var lo = pp ? pp[0] : r5(bd[0] * k), hi = pp ? pp[1] : r5(bd[1] * k);
     var factors = [{ label: LVL[s], d: 'base' }, { label: ET_N[et], d: dir(ek) }, { label: sk[1], d: dir(sk[0]) }, { label: mk[1], d: dir(mk[0]) }, { label: D.fn[f], d: dir(fk) }];
     if (tk[1]) factors.push({ label: tk[1], d: dir(tk[0]) });
     var mode = D.wm[a[7]], loc = a[4] || metro;
@@ -837,7 +859,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     $('olderLede').textContent = 'These were open on the employer\'s own site on ' + META.pulled + '. Some will be filled by now, so confirm on the posting before you apply.';
     $('howChecked').textContent = 'Every executive client role was open on the employer\'s own site on ' + XM.checked + '. The wider list was open on ' + META.pulled + ', and first posted on or after ' + META.cutoff + '. Roles fill fast, so confirm on the posting before you apply.';
     $('footNote').textContent = 'Executive client roles were checked open on the employer\'s own site on ' + XM.checked + '. All other roles were checked on ' + META.pulled + '. Ranges marked EST are Six Figs estimates.';
-    $('bands').innerHTML = LVL.map(function (n, i) { return '<div><span>' + n + '</span><span>' + money(BASE[i][0]) + '–' + money(BASE[i][1]) + '</span></div>'; }).join('');
+    $('bands').innerHTML = LVL.map(function (n, i) { return '<div><span>' + n + '</span><span>' + money(BASE_AG[i][0]) + '–' + money(BASE_AG[i][1]) + ' at agencies, ' + money(BASE[i][0]) + '–' + money(BASE[i][1]) + ' elsewhere</span></div>'; }).join('');
     var dropped = Object.keys(META.dropped).map(function (k) { return [k, META.dropped[k]]; });
     if (under) dropped.push(['estimated base under $100K', under]);
     dropped.sort(function (a, b) { return b[1] - a[1]; });
