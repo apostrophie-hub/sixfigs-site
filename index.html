@@ -111,6 +111,16 @@ input::placeholder{color:var(--slate)}
 .type[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 .type[aria-pressed=true] .ds,.type[aria-pressed=true] .ct{color:var(--ink)}
 .type[aria-pressed=true] .mk{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+/* company types: the second filter */
+.cos{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+.cos h3{margin:0 6px 0 0;font:700 17px/1.2 var(--display);letter-spacing:-.01em}
+.co{border:2px solid var(--ink);border-radius:999px;background:var(--white);color:var(--ink);height:46px;padding:0 18px;font:700 15px/1 var(--body);white-space:nowrap;transition:background .15s,color .15s}
+.co span{margin-left:7px;font-weight:500;color:var(--slate)}
+.co:hover{background:var(--ink);color:var(--white)}
+.co:hover span{color:var(--soft)}
+.co:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.co[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.co[aria-pressed=true] span{color:var(--ink)}
 .type-chip{border:0;height:44px;border-radius:999px;background:var(--lime);padding:0 16px;font:700 14px/1 var(--body);white-space:nowrap;flex:none}
 
 /* filters */
@@ -338,6 +348,10 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   .type .ds{margin-top:8px;font-size:13px;line-height:18px}
   .type .ct{padding-top:12px;font-size:14px}
   .type .mk{right:12px;top:14px;width:22px;height:22px;font-size:12px}
+  .cos{gap:8px;margin-top:16px}
+  .cos h3{width:100%;margin:0 0 2px}
+  .co{height:44px;padding:0 14px;font-size:14px}
+  .co span{margin-left:5px}
   .exec{margin-bottom:44px}
   .search label{padding:0 8px}
   .search .btn-lime{width:100%}
@@ -358,12 +372,13 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   .d-top{padding:14px 20px 24px}
   .d-body{padding:20px}
   .facts{grid-template-columns:1fr}
+  #bands div span:last-child{white-space:normal}
   .facts div:nth-child(odd){border-right:0}
   .sheet{padding:22px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .drawer,.scrim,.toast,.card,.type{transition:none}
+  .drawer,.scrim,.toast,.card,.type,.co{transition:none}
 }
 </style>
 </head>
@@ -418,12 +433,14 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   <div class="wrap">
     <div class="types-head"><h2 id="typesH">Pick your job type</h2><button type="button" id="typeAll" hidden>Show all types</button></div>
     <div class="type-grid" id="typeGrid" role="group" aria-label="Job type"></div>
+    <div class="cos" id="cos" role="group" aria-labelledby="cosH"><h3 id="cosH">Who's hiring</h3><span id="coBtns" style="display:contents"></span></div>
   </div>
 </section>
 
 <div class="filters" id="jobs">
   <div class="wrap" id="filterRow">
     <button class="type-chip" type="button" id="typeChip" hidden></button>
+    <button class="type-chip" type="button" id="coChip" hidden></button>
     <div class="seg" role="group" aria-label="Pay floor" id="paySeg"></div>
     <div class="sel"><select id="lvl" aria-label="Level"></select></div>
     <div class="sel"><select id="fn" aria-label="Function"></select></div>
@@ -439,8 +456,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   <section class="exec" id="exec" aria-labelledby="execH">
     <div class="part-head">
       <div>
-        <div class="eyebrow"><span class="tick"></span>New: executive client roles</div>
-        <h2 id="execH">Lead the client. VP and up.</h2>
+        <div class="eyebrow"><span class="tick"></span>New: executive roles, VP and up</div>
+        <h2 id="execH">Lead the client, the brand or the platform.</h2>
         <p id="execLede"></p>
       </div>
       <div class="count" aria-live="polite"><b id="xCount">…</b><span id="xCountNote">roles</span></div>
@@ -479,7 +496,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
         <div class="det">
           <p>We start from a base salary band for the role's level. Then we adjust it for the type of company, its size, the city, the function and signals in the title like "Group", "Head of" or "Senior". Ranges are rounded to the nearest $5K. Always check the posting for the official number.</p>
           <div class="rows" id="bands"></div>
-          <p style="margin-top:12px">These are starting bands, before any adjustment. The agency bands follow 931 agency postings that listed pay on December 28, 2026. Company type, size, city and function each move a band by up to 20%. Agency titles can move it more, because an SVP or EVP earns well above a VP.</p>
+          <p style="margin-top:12px">These are starting bands, before any adjustment. The agency bands follow 931 agency postings that listed pay on December 28, 2026. The other bands follow about 800 postings from brands, platforms and tech companies on the same day. News and magazine companies pay less than platforms, so they have their own bands. Size, city and function each move a band by up to 20%, and a few companies that post higher pay than most move it by 30%. Titles can move it more, because an SVP or EVP earns well above a VP.</p>
         </div>
       </details>
       <details>
@@ -571,12 +588,20 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   if (!DATA) { document.getElementById('count').textContent = '0'; return; }
 
   /* ---------- pay model (all pay in $K, annual base) ---------- */
-  var BASE = [[55, 75], [80, 115], [100, 140], [140, 200], [200, 300]];
-  /* agencies pay less than platforms and brands. These bands and titles follow 931 agency postings that listed pay on December 28, 2026 */
+  /* one set of bands for each company type, by level. They follow postings that listed pay on December 28, 2026: 931 at agencies, about 800 at brands, platforms and tech */
   var BASE_AG = [[55, 70], [77, 99], [79, 101], [125, 157], [130, 174]];
+  var BASE_BY = {
+    2: [[61, 83], [114, 154], [111, 149], [170, 230], [155, 210]],
+    3: [[57, 79], [113, 159], [112, 156], [158, 222], [171, 239]],
+    4: [[56, 76], [100, 136], [103, 139], [150, 202], [180, 244]],
+    5: [[60, 80], [106, 140], [119, 157], [168, 222], [211, 279]],
+    6: [[44, 52], [70, 82], [94, 110], [121, 143], [158, 186]]
+  };
+  var PUBLISHER = /^(Hearst|Morning Brew|Vox Media|Axios|Dude Perfect)$/;  /* news and magazine companies pay less than platforms, so they have their own bands (6) */
+  var TOP_PAY = /^(OpenAI|Perplexity|Ramp|Cursor|Notion|Plaid|Coinbase|Airbnb)$/;  /* their postings list pay well above others of the same type */
   var LVL = ['Entry level', 'Senior IC', 'Manager', 'Director', 'VP and up'];
   var LVL_SHORT = ['Entry', 'Senior IC', 'Manager', 'Director', 'VP+'];
-  var ET_K = [1.0, 0.97, 1.15, 1.2, 1.15, 1.12];
+  var ET_K = [1.0, 0.97];
   var ET_N = ['Holding company agency', 'Independent agency', 'Retail media and commerce', 'Platform or publisher', 'Ad tech and data', 'Brand, in house'];
   var FN_K = [1.0, 0.95, 1.0, 1.0, 1.05, 1.08, 1.0, 1.02, 1.0, 0.95, 1.08, 1.05, 0.97, 1.12, 1.03, 0.92, 1.1, 0.95];
   var LARGE = /^(Amazon|Amazon Ads|Target|Target \(Roundel\)|Netflix|Pinterest|Hearst|DoorDash|Lyft|Airbnb|Roku|Reddit|Spotify|Instacart|Coinbase|SoFi|Tripadvisor|Duolingo|Chime|Robinhood|OpenAI|The Trade Desk|AppLovin|Twitch|Peloton|FanDuel|HelloFresh|Squarespace|Epsilon|Monks)$/;
@@ -597,13 +622,26 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     if (/Chicago|Denver|Austin/.test(n)) return [1.0, n];
     return [0.96, n === 'Other US' ? 'Smaller US market' : n];
   }
-  function titleK(t) {
-    var m;
-    if (/\b(chief|evp|svp|executive vice president|senior vice president|managing director|president)\b/i.test(t)) return [1.15, 'Executive title'];
-    if (/\bhead of\b/i.test(t)) return [1.1, '"Head of" title'];
-    if (/\bgroup\b/i.test(t)) return [1.08, '"Group" title'];
-    if ((m = t.match(/\b(principal|staff|lead)\b/i))) return [1.06, '"' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + '" title'];
-    if (/\b(senior|sr\.?)\b/i.test(t)) return [1.05, '"Senior" title'];
+  function titleK(t, s) {
+    if (s === 4) {
+      if (/\bchief (?!of staff)|\b(evp|executive vice president)\b/i.test(t) || /(^|[^e] )president\b/i.test(t)) return [1.35, 'Executive title'];
+      if (/\b(svp|senior vice president)\b/i.test(t)) return [1.15, 'SVP title'];
+      return [1, null];
+    }
+    if (s === 3) {
+      if (/\bart director\b/i.test(t)) return [0.75, 'Art director title'];
+      if (/\bcreative director\b/i.test(t)) return [0.9, 'Creative director title'];
+      if (/\b(associate|assoc\.?)\b/i.test(t)) return [0.8, '"Associate" title'];
+      if (/\b(group|senior|sr\.?|executive|head of)\b/i.test(t)) return [1.12, 'Senior director title'];
+      return [1, null];
+    }
+    if (s === 2) {
+      if (/\bprincipal\b/i.test(t)) return [1.35, 'Principal title'];
+      if (/\b(associate|assistant)\b/i.test(t)) return [0.85, 'Associate title'];
+      if (/\b(group|senior|sr\.?|lead)\b/i.test(t)) return [1.15, 'Senior title'];
+      return [1, null];
+    }
+    if (/\b(principal|staff)\b/i.test(t)) return [1.12, 'Principal or staff title'];
     if (/\b(associate|coordinator|assistant|junior|jr\.?)\b/i.test(t)) return [0.92, 'Junior title'];
     return [1, null];
   }
@@ -634,7 +672,11 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     { n: 'CXM', d: 'CRM, loyalty, customer data and digital experience' },
     { n: 'PR', d: 'Public relations, communications and influencer' }
   ];
-  var XLV = { 'Chief': 'Chief', 'EVP': 'EVP', 'SVP': 'SVP', 'VP': 'VP', 'Managing director': 'MD', 'Group director': 'Group Dir.' };
+  /* the five company types; the order matches GROUPS in build/build.py */
+  var COS = ['Agencies', 'Brands', 'Platforms and publishers', 'Tech', 'Retail media'];
+  var SOFTWARE = /^(OpenAI|Perplexity|Ramp|Cursor|Notion|Plaid|Linear|Hex|Squarespace)$/;  /* listed as brands in the pull; people look for them under tech */
+  function groupOf(et, name) { return et < 2 ? 0 : et === 5 ? (SOFTWARE.test(name) ? 3 : 1) : et === 3 ? 2 : et === 4 ? 3 : 4; }
+  var XLV = { 'Head': 'Head', 'Chief': 'Chief', 'EVP': 'EVP', 'SVP': 'SVP', 'VP': 'VP', 'Managing director': 'MD', 'Group director': 'Group Dir.' };
   function med(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.floor(s.length / 2)] : 0; }
   function longDate(iso) { var d = new Date(iso + 'T12:00:00'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
   function daysAgo(iso) { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.parse(iso + 'T00:00:00Z')) / 864e5); }
@@ -645,22 +687,23 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   D.r.forEach(function (a) { ec[a[1]] = (ec[a[1]] || 0) + 1; });
   function sizeOf(ei) {
     var e = D.emp[ei];
+    if (TOP_PAY.test(e[0])) return [1.3, 'Posts higher pay than most'];
     if (e[1] || LARGE.test(e[0]) || ec[ei] >= 20) return [1.05, 'Large company'];
     if (ec[ei] >= 6) return [1.0, 'Mid size company'];
     return [0.93, 'Smaller company'];
   }
   var ALL = D.r.map(function (a, i) {
     var e = D.emp[a[1]], metro = D.mt[a[5]], s = a[3], et = e[2], f = a[2];
-    var mk = metroK(metro), sk = sizeOf(a[1]), ag = et < 2, tk = ag ? titleAg(a[0], s) : titleK(a[0]), bd = (ag ? BASE_AG : BASE)[s];
-    var ek = ET_K[et], fk = FN_K[f] || 1, k = ek * fk * mk[0] * sk[0] * tk[0];
+    var mk = metroK(metro), sk = sizeOf(a[1]), ag = et < 2, tk = (ag ? titleAg : titleK)(a[0], s), bd = (ag ? BASE_AG : BASE_BY[PUBLISHER.test(e[0]) ? 6 : et])[s];
+    var ek = ag ? ET_K[et] : 1, fk = FN_K[f] || 1, k = ek * fk * mk[0] * sk[0] * tk[0];
     var pp = Array.isArray(a[12]) ? a[12] : null;
     var lo = pp ? pp[0] : r5(bd[0] * k), hi = pp ? pp[1] : r5(bd[1] * k);
-    var factors = [{ label: LVL[s], d: 'base' }, { label: ET_N[et], d: dir(ek) }, { label: sk[1], d: dir(sk[0]) }, { label: mk[1], d: dir(mk[0]) }, { label: D.fn[f], d: dir(fk) }];
+    var factors = [{ label: LVL[s], d: 'base' }, { label: PUBLISHER.test(e[0]) ? 'Publisher' : ET_N[et], d: ag ? dir(ek) : 'base' }, { label: sk[1], d: dir(sk[0]) }, { label: mk[1], d: dir(mk[0]) }, { label: D.fn[f], d: dir(fk) }];
     if (tk[1]) factors.push({ label: tk[1], d: dir(tk[0]) });
     var mode = D.wm[a[7]], loc = a[4] || metro;
     return {
-      i: i, t: a[0], e: a[1], en: e[0], par: e[1] || '', et: et, etName: ET_N[et], f: f, fnName: D.fn[f], s: s, lvl: LVL[s], lvlShort: LVL_SHORT[s],
-      jt: a[13], ck: a[14] ? longDate(a[14]) : META.pulled, again: a[14] || '',
+      i: i, t: a[0], e: a[1], en: e[0], par: e[1] || '', et: et, etName: SOFTWARE.test(e[0]) ? 'Software and AI' : PUBLISHER.test(e[0]) ? 'Publisher' : ET_N[et], f: f, fnName: D.fn[f], s: s, lvl: LVL[s], lvlShort: LVL_SHORT[s],
+      jt: a[13], g: groupOf(et, e[0]), ck: a[14] ? longDate(a[14]) : META.pulled, again: a[14] || '',
       loc: loc, ms: [a[5]], metro: metro, w: a[7], mode: mode, d: a[8], src: D.src[a[9]], u: /^https?:\/\//i.test(a[10] || '') ? a[10] : '', ev: (a[11] || '').trim(),
       rg: metro.indexOf('Nearshore') === 0 ? 1 : 0, lo: lo, hi: hi, mid: (lo + hi) / 2, est: !pp, factors: factors,
       payLabel: money(lo) + '–' + money(hi), where: loc + (mode ? ' · ' + mode : ''),
@@ -670,22 +713,24 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   });
   var R = ALL.filter(function (r) { return r.mid >= FLOOR; });
 
-  /* executive client roles: posted in the last 30 days, counted again on each visit */
+  /* executive roles: posted in the last 30 days, counted again on each visit */
   var XM = META.exec || { days: 30, checked: '' };
   var xl = {};
-  (DATA.X || []).forEach(function (x) { if (x[11]) (xl[x[6]] = xl[x[6]] || []).push(x[11]); });
+  /* estimates compare agencies with agencies, and the other company types with each other */
+  function side(x) { return x[15] ? 'co' : 'ag'; }
+  (DATA.X || []).forEach(function (x) { var k = side(x) + x[6]; if (x[11]) (xl[k] = xl[k] || []).push(x[11]); });
   var XR = (DATA.X || []).filter(function (x) { return daysAgo(x[10]) <= XM.days; }).map(function (x) {
-    var pp = x[11], like = xl[x[6]] || (DATA.X || []).map(function (y) { return y[11]; }).filter(Boolean), w = D.wm.indexOf(x[9]);
+    var pp = x[11], like = xl[side(x) + x[6]] || (DATA.X || []).filter(function (y) { return side(y) === side(x); }).map(function (y) { return y[11]; }).filter(Boolean), w = D.wm.indexOf(x[9]);
     var lo = pp ? Math.round(pp[0]) : r5(med(like.map(function (p) { return p[0]; }))), hi = pp ? Math.round(pp[1]) : r5(med(like.map(function (p) { return p[1]; })));
     var gd = x[6] === 'Group director', loc = x[7];
     return {
-      i: x[0], x: true, t: x[1], e: -1, en: x[2], par: x[3] || '', et: -1, etName: x[4] + ' agency', f: 6, fnName: D.fn[6], s: gd ? 3 : 4,
+      i: x[0], x: true, t: x[1], e: -1, en: x[2], par: x[3] || '', et: -1, etName: x[15] ? x[4] : x[4] + ' agency', g: x[15], f: x[14], fnName: D.fn[x[14]], s: gd ? 3 : 4,
       lvl: x[6], lvlShort: XLV[x[6]] || x[6], jt: x[5], ck: XM.checked, loc: loc, ms: x[8], w: w < 0 ? 0 : w, mode: x[9] || '', d: x[10],
       u: /^https:\/\//i.test(x[12]) ? x[12] : '', ev: '', rg: 0, lo: lo, hi: hi, mid: (lo + hi) / 2, est: !pp, factors: [], like: like.length,
       open: x[13] || 1, payLabel: lo === hi ? money(lo) : money(lo) + '–' + money(hi),
       where: loc + (x[9] && !(x[9] === 'Remote' && /remote/i.test(loc)) ? ' · ' + x[9] : ''),
       li: 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(x[1] + ' ' + x[2]) + '&location=United%20States',
-      txt: (x[1] + ' ' + x[2] + ' ' + x[3] + ' ' + loc + ' ' + x[8].map(function (m) { return D.mt[m]; }).join(' ') + ' ' + x[4] + ' ' + x[6] + ' ' + D.fn[6]).toLowerCase()
+      txt: (x[1] + ' ' + x[2] + ' ' + x[3] + ' ' + loc + ' ' + x[8].map(function (m) { return D.mt[m]; }).join(' ') + ' ' + x[4] + ' ' + x[6] + ' ' + D.fn[x[14]]).toLowerCase()
     };
   });
   var Q = XR.concat(R);
@@ -730,11 +775,12 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   };
 
   /* ---------- state ---------- */
-  var S = { jt: -1, xAll: false, qT: [], pay: FLOOR, lvl: '-1', fn: '-1', loc: '', sort: 'new', shown: 20, saved: store.get(), savedOnly: false, detail: null, alertFns: [] };
+  var S = { jt: -1, co: -1, xAll: false, qT: [], pay: FLOOR, lvl: '-1', fn: '-1', loc: '', sort: 'new', shown: 20, saved: store.get(), savedOnly: false, detail: null, alertFns: [] };
 
   function pass(r, skip) {
     if (S.savedOnly) return S.saved.indexOf(r.i) !== -1;
     if (skip !== 'jt' && S.jt !== -1 && r.jt !== S.jt) return false;
+    if (skip !== 'co' && S.co !== -1 && r.g !== S.co) return false;
     if (skip !== 'pay' && S.pay && r.mid < S.pay) return false;
     if (skip !== 'lvl' && S.lvl !== '-1' && r.s !== +S.lvl) return false;
     if (skip !== 'fn' && S.fn !== '-1' && r.f !== +S.fn) return false;
@@ -780,6 +826,14 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     $('typeChip').hidden = !on;
     if (on) { $('typeChip').textContent = TYPES[S.jt].n + '  ✕'; $('typeChip').setAttribute('aria-label', 'Remove the ' + TYPES[S.jt].n + ' filter'); }
   }
+  function renderCos() {
+    var cc = countBy('co', function (r) { return r.g; }), on = S.co !== -1 && !S.savedOnly;
+    $('coBtns').innerHTML = COS.map(function (n, i) {
+      return '<button type="button" class="co" data-co="' + i + '" aria-pressed="' + (S.co === i && on) + '">' + n + (S.savedOnly ? '' : '<span>' + fmt(cc[i] || 0) + '</span>') + '</button>';
+    }).join('');
+    $('coChip').hidden = !on;
+    if (on) { $('coChip').textContent = COS[S.co].replace(' and publishers', '') + '  ✕'; $('coChip').setAttribute('aria-label', 'Remove the ' + COS[S.co] + ' filter'); }
+  }
   function fnOrder() { var fc = countBy('fn', function (r) { return r.f; }); return { fc: fc, order: D.fn.map(function (n, i) { return i; }).sort(function (a, b) { return (fc[b] || 0) - (fc[a] || 0); }) }; }
   function options(sel, list, val) { sel.innerHTML = list.map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === val ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join(''); }
   function renderFilters() {
@@ -798,25 +852,25 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     if (intlN) lo.push({ v: 'intl', label: 'Outside the US (' + fmt(intlN) + ')' });
     options($('loc'), lo, S.loc);
     $('sort').value = S.sort;
-    $('clear').hidden = !(S.qT.length || S.lvl !== '-1' || S.fn !== '-1' || S.loc || S.jt !== -1 || S.pay !== FLOOR);
+    $('clear').hidden = !(S.qT.length || S.lvl !== '-1' || S.fn !== '-1' || S.loc || S.jt !== -1 || S.co !== -1 || S.pay !== FLOOR);
   }
   function cardHTML(r) {
     var sv = S.saved.indexOf(r.i) !== -1;
     var save = '<button type="button" class="save" data-save="' + r.i + '" aria-pressed="' + sv + '" aria-label="' + (sv ? 'Remove from saved' : 'Save role') + '">' + BM + '</button>';
     return '<article class="card">' +
       '<div class="paycol"><span class="pay">' + esc(r.payLabel) + (r.est ? '<span class="est">EST</span>' : '') + '</span><span class="pay-sub">base salary / year' + (r.est || !r.x ? '' : ', posted') + '</span></div>' +
-      '<div class="main"><h3><button type="button" data-open="' + r.i + '">' + esc(r.t) + '</button>' + (r.again ? '<span class="tagline">Still open ' + dayLabel(r.again) + '</span>' : '') + '</h3><div class="meta"><b>' + esc(r.en) + '</b>' + (r.x && r.par && r.par !== r.en ? ' (' + esc(r.par) + ')' : '') + ' · ' + esc(r.where) + (r.open > 1 ? ' · ' + r.open + ' openings' : '') + '</div></div>' +
+      '<div class="main"><h3><button type="button" data-open="' + r.i + '">' + esc(r.t) + '</button>' + (r.again ? '<span class="tagline">Still open ' + dayLabel(r.again) + '</span>' : '') + '</h3><div class="meta"><b>' + esc(r.en) + '</b>' + (r.x && r.par && r.par !== r.en ? ' (' + esc(r.par) + ')' : '') + (r.x ? ' · ' + esc(r.etName) : '') + ' · ' + esc(r.where) + (r.open > 1 ? ' · ' + r.open + ' openings' : '') + '</div></div>' +
       '<div class="side"><span class="lvl">' + esc(r.lvlShort) + '</span><span class="when">Posted ' + dayLabel(r.d) + '</span>' + save + '</div>' +
       save.replace('class="save"', 'class="save save-m"') +
       '</article>';
   }
-  function rank(r) { return r.x ? { 'Chief': 6, 'EVP': 5, 'SVP': 4, 'Managing director': 3, 'Client lead': 2.5, 'VP': 2 }[r.lvl] || 1 : 0; }
+  function rank(r) { return r.x ? { 'Chief': 6, 'EVP': 5, 'SVP': 4, 'Managing director': 3, 'Head': 2.6, 'Client lead': 2.5, 'VP': 2 }[r.lvl] || 1 : 0; }
   function renderExec() {
     var rows = sorted(XR.filter(function (r) { return pass(r); })), h = '', cap = S.xAll ? 1e4 : 8;
     $('exec').hidden = !XR.length || (S.savedOnly && !rows.length);
     $('xCount').textContent = fmt(rows.length);
     $('xCountNote').textContent = rows.length === 1 ? 'role' : 'roles';
-    if (!rows.length) h = '<div class="empty none">No executive client roles match these filters. Clear a filter, or see the wider list below.</div>';
+    if (!rows.length) h = '<div class="empty none">No executive roles match these filters. Clear a filter, or see the wider list below.</div>';
     else if (S.sort === 'new') {
       var wk = rows.filter(function (r) { return daysAgo(r.d) <= 7; }), rest = rows.filter(function (r) { return daysAgo(r.d) > 7; });
       if (wk.length) h += '<div class="sub">Last 7 days <span>' + wk.length + (wk.length === 1 ? ' role' : ' roles') + '</span></div><div class="cards">' + wk.slice(0, cap).map(cardHTML).join('') + '</div>';
@@ -836,6 +890,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   }
   function renderList() {
     renderTypes();
+    renderCos();
     renderFilters();
     renderExec();
     var rows = sorted(R.filter(function (r) { return pass(r); }));
@@ -855,16 +910,20 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
 
   /* ---------- how it works ---------- */
   function renderHow() {
-    $('execLede').textContent = 'VP, SVP, EVP, managing director, group director and chief client officer roles at US agencies. Each one was posted in the last ' + XM.days + ' days and was open on the employer\'s own site on ' + XM.checked + '.';
-    $('olderLede').textContent = 'These were open on the employer\'s own site on ' + META.pulled + '. Some will be filled by now, so confirm on the posting before you apply.';
-    $('howChecked').textContent = 'Every executive client role was open on the employer\'s own site on ' + XM.checked + '. The wider list was open on ' + META.pulled + ', and first posted on or after ' + META.cutoff + '. Roles fill fast, so confirm on the posting before you apply.';
-    $('footNote').textContent = 'Executive client roles were checked open on the employer\'s own site on ' + XM.checked + '. All other roles were checked on ' + META.pulled + '. Ranges marked EST are Six Figs estimates.';
-    $('bands').innerHTML = LVL.map(function (n, i) { return '<div><span>' + n + '</span><span>' + money(BASE_AG[i][0]) + '–' + money(BASE_AG[i][1]) + ' at agencies, ' + money(BASE[i][0]) + '–' + money(BASE[i][1]) + ' elsewhere</span></div>'; }).join('');
+    $('execLede').textContent = 'VP, SVP, EVP, managing director, group director, "head of" and chief roles at US agencies, brands, platforms and tech companies. Each one was posted in the last ' + XM.days + ' days and was open on the employer\'s own site on ' + XM.checked + '.';
+    $('olderLede').textContent = 'These were open on the employer\'s own site on ' + META.pulled + '. Many will be filled by now, so confirm on the posting before you apply. Roles marked "Still open" were checked again in December.';
+    $('howChecked').textContent = 'Every executive role was open on the employer\'s own site on ' + XM.checked + '. The wider list was open on ' + META.pulled + ', and first posted on or after ' + META.cutoff + '. Roles fill fast, so confirm on the posting before you apply.';
+    $('footNote').textContent = 'Executive roles were checked open on the employer\'s own site on ' + XM.checked + '. All other roles were checked on ' + META.pulled + '. Ranges marked EST are Six Figs estimates.';
+    $('bands').innerHTML = LVL.map(function (n, i) {
+      var o = [2, 3, 4, 5].map(function (k) { return BASE_BY[k][i]; }), lo = Math.min.apply(null, o.map(function (b) { return b[0]; })), hi = Math.max.apply(null, o.map(function (b) { return b[1]; }));
+      return '<div><span>' + n + '</span><span>' + money(BASE_AG[i][0]) + '–' + money(BASE_AG[i][1]) + ' at agencies, ' + money(lo) + '–' + money(hi) + ' elsewhere</span></div>';
+    }).join('');
     var dropped = Object.keys(META.dropped).map(function (k) { return [k, META.dropped[k]]; });
     if (under) dropped.push(['estimated base under $100K', under]);
     dropped.sort(function (a, b) { return b[1] - a[1]; });
-    var h = '<p><b style="color:#050505">Executive client roles.</b> On ' + esc(XM.checked) + ' we read the career sites of Omnicom, dentsu and WPP agencies and about 190 independent agency career pages. We used the job search engine HiringCafe to find more, then checked each role on the employer\'s own site. A role leaves this part of the list 30 days after it was posted. The Publicis Groupe careers site did not load that day, so its roles are missing here.</p>';
-    h += '<p><b style="color:#050505">The four job types.</b> The job title decides first, then the function. Client, strategy, project and analytics roles take the type their agency is known for. Health agency roles are in Creative unless the title says media, CXM or PR.</p>';
+    var h = '<p><b style="color:#050505">Executive roles.</b> On ' + esc(XM.checked) + ' we read the career sites of Omnicom, dentsu and WPP agencies, about 190 independent agency career pages, and the job boards of 219 brands, platforms and tech companies. We used the job search engine HiringCafe to find more, then checked each role on the employer\'s own site. A role leaves this part of the list 30 days after it was posted. The Publicis Groupe careers site did not load that day, so its roles are missing here.</p>';
+    h += '<p><b style="color:#050505">The four job types.</b> The job title decides first, then the function. Client, strategy, project and analytics roles take the type their agency is known for. Health agency roles are in Creative unless the title says media, CXM or PR. At brands, brand and general marketing roles are in Creative. At platforms, tech companies and retail media networks, ad sales, partnership and growth roles are in Media.</p>';
+    h += '<p><b style="color:#050505">The five company types.</b> Tech holds ad tech, marketing tech, software and AI companies. Platforms and publishers holds social, search, streaming, TV and news companies. Retail media holds retailers and commerce companies that sell ads.</p>';
     h += '<p><b style="color:#050505">All other roles.</b> The pull on ' + esc(META.pulled) + ' read ' + fmt(META.raw) + ' postings from employer career sites and job boards. ' + fmt(R.length) + ' roles made the cut. Every listing links to the employer\'s own posting.</p>';
     h += '<h4>Removed because</h4><div class="rows">' + dropped.map(function (x) { return '<div><span>' + esc(x[0].charAt(0).toUpperCase() + x[0].slice(1)) + '</span><span>' + fmt(x[1]) + '</span></div>'; }).join('') + '</div>';
     h += '<h4>Sources</h4><ul class="srcs">' + META.sources.map(function (s) { return '<li><b>' + (s[2] ? '<a href="' + esc(s[2]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + '.</b> ' + esc(s[1]) + '</li>'; }).join('') + '</ul>';
@@ -892,7 +951,7 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
     var h = '<div class="d-top"><div class="d-bar"><button type="button" class="ibtn" id="dClose" aria-label="Close">✕</button><div><button type="button" class="ibtn" id="dCopy">Copy link</button><button type="button" class="ibtn" id="dSave" aria-pressed="' + sv + '">' + BM.replace('currentColor', '#D7F902') + (sv ? 'Saved' : 'Save') + '</button></div></div>' +
       '<div class="d-emp">' + esc(r.en) + (r.par && r.par !== r.en ? ' <span>· ' + esc(r.par) + '</span>' : '') + '</div><h2 id="dTitle">' + esc(r.t) + '</h2><div class="d-where">' + esc(r.where) + '</div></div>';
     h += '<div class="d-body"><div class="paycard"><div class="k"><span>Base salary / year</span>' + (r.est ? '<span class="est">EST · Six Figs estimate</span>' : '<span class="est">From the posting</span>') + '</div><div class="big">' + esc(r.payLabel) + '</div>' +
-      (r.est ? '<p>' + (r.x ? 'The posting doesn\'t list pay. This is the middle of the posted ranges for ' + r.like + ' other ' + (r.lvl === 'Client lead' ? 'executive' : esc(/director/.test(r.lvl) ? r.lvl.toLowerCase() : r.lvl)) + ' roles in this section.' : 'We don\'t have pay from this posting, so this is our estimate. Check the posting for the official range.') + '</p>' : '') + '</div>';
+      (r.est ? '<p>' + (r.x ? 'The posting doesn\'t list pay. This is the middle of the posted ranges for ' + r.like + ' other ' + (r.lvl === 'Client lead' ? 'executive' : r.lvl === 'Head' ? '"head of"' : esc(/director/.test(r.lvl) ? r.lvl.toLowerCase() : r.lvl)) + (r.g ? ' roles at brands, platforms and tech companies' : ' agency roles') + ' in this section.' : 'We don\'t have pay from this posting, so this is our estimate. Check the posting for the official range.') + '</p>' : '') + '</div>';
     if (r.est && r.factors.length) h += '<div class="box"><h3>How we estimated it</h3>' + r.factors.map(function (f) { return '<div class="factor"><i aria-hidden="true">' + sym[f.d] + '</i><span>' + esc(f.label) + '</span><em>' + note[f.d] + '</em></div>'; }).join('') + '</div>';
     h += '<div class="d-actions">' + (r.u ? '<a class="btn-ink" href="' + esc(r.u) + '" target="_blank" rel="noopener">Apply on ' + esc(r.en) + '\'s site <span aria-hidden="true">↗</span></a>' : '') +
       '<button type="button" class="btn-line" id="dIntro">Ask for an intro instead</button>' +
@@ -957,7 +1016,8 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
   $('sort').addEventListener('change', function (e) { S.sort = e.target.value; renderList(); });
   $('typeAll').addEventListener('click', function () { set({ jt: -1 }); });
   $('typeChip').addEventListener('click', function () { set({ jt: -1 }); });
-  $('clear').addEventListener('click', function () { $('q').value = ''; set({ jt: -1, qT: [], lvl: '-1', fn: '-1', loc: '', pay: FLOOR }); });
+  $('coChip').addEventListener('click', function () { set({ co: -1 }); });
+  $('clear').addEventListener('click', function () { $('q').value = ''; set({ jt: -1, co: -1, qT: [], lvl: '-1', fn: '-1', loc: '', pay: FLOOR }); });
   $('menuBtn').addEventListener('click', function () { var m = $('menu'); var on = !m.classList.contains('open'); m.classList.toggle('open', on); this.setAttribute('aria-expanded', String(on)); });
   function showSaved() { S.savedOnly = true; S.shown = 20; renderList(); go('jobs'); }
   $('savedBtn').addEventListener('click', showSaved);
@@ -975,6 +1035,12 @@ noscript div{max-width:1280px;margin:0 auto;padding:24px;font-size:16px}
       set({ jt: S.jt === tn && !S.savedOnly ? -1 : tn });
       var again = document.querySelector('[data-type="' + tn + '"]'); if (again) again.focus({ preventScroll: true });
       if ($('exec').getBoundingClientRect().top > window.innerHeight * 0.8) go('types');
+      return;
+    }
+    var cb = t.closest('[data-co]'); if (cb) {
+      var cn = +cb.getAttribute('data-co');
+      set({ co: S.co === cn && !S.savedOnly ? -1 : cn });
+      var cf = document.querySelector('[data-co="' + cn + '"]'); if (cf) cf.focus({ preventScroll: true });
       return;
     }
     if (t.id === 'showExec') { S.xAll = true; renderExec(); return; }

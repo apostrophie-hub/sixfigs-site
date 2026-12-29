@@ -7,8 +7,8 @@ Reads the pull files in build/source/ and writes data/roles.js for the site.
     python3 build/build.py --today 2026-12-28    # set the date the 30 day rule counts from
 
 There are two kinds of source file:
-  * exec-YYYY-MM-DD.json: executive client leadership roles, each one opened on the employer's
-    own site. These make the new section at the top of the list. A role leaves the section when
+  * exec-YYYY-MM-DD.json: executive roles (VP and up) at agencies, brands, platforms, tech
+    companies and retail media networks, each one opened on the employer's own site. These make the new section at the top of the list. A role leaves the section when
     it was posted more than 30 days ago. The site applies the same rule again in the browser, so
     old roles drop off even when nobody runs this script.
   * roles-YYYY-MM-DD.json: a wide pull of all functions. The November 2026 pull stays on the
@@ -45,6 +45,9 @@ EXCLUDE = set()  # employer names or parent companies that Six Figs does not lis
 NAME_FIX = {"interpublic": "Interpublic", "gmmb": "GMMB"}
 ARCHIVE_CUTOFF = "2026-09-13"  # first posting date the November 2026 pull goes back to
 EXEC_DAYS = 30  # the executive section holds roles posted in the last 30 days only
+
+GROUPS = ["Agency", "Brand", "Platform or publisher", "Tech", "Retail media"]  # company types; the order matches index.html
+VP_TITLE = re.compile(r"\b(vp|svp|evp|vice president|head|chief (?!of staff)|president|managing director|general manager)\b", re.I)
 
 US_STATES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
@@ -154,6 +157,9 @@ def main():
             mt_map[r[5]] = len(mt)
             mt.append(D["mt"][r[5]])
         r[5] = mt_map[r[5]]
+        # the pull filed "client partner" and "partner manager" titles outside agencies as VP level; they are not
+        if r[3] == 4 and emp[r[1]][2] > 1 and not VP_TITLE.search(r[0]):
+            r[3] = 2
         r[4] = clean_loc(r[4])
         r[6] = ""
 
@@ -197,7 +203,8 @@ def main():
             if m not in mt:
                 mt.append(m)
         xroles.append([x["id"], x["title"], x["agency"], x["parent"], x["agencyType"], TYPES.index(x["jobType"]), x["level"],
-                       x["loc"], [mt.index(m) for m in x["metros"]], x["mode"], x["posted"], x["pay"] or 0, x["url"], x["openings"]])
+                       x["loc"], [mt.index(m) for m in x["metros"]], x["mode"], x["posted"], x["pay"] or 0, x["url"], x["openings"],
+                       D["fn"].index(x["fn"]), GROUPS.index(x["group"])])
     xroles.sort(key=lambda x: x[10], reverse=True)
     checked = dt.date.fromisoformat(ex["checked"])
     meta["exec"] = {"checked": long_date(checked), "days": EXEC_DAYS}
@@ -217,6 +224,7 @@ def main():
     n = [0] * 4
     for x in xroles:
         n[x[5]] += 1
+    print("company types", {g: sum(1 for x in xroles if x[15] == i) for i, g in enumerate(GROUPS)})
     print("executive section", len(xroles), "from", os.path.basename(ex_src), dict(zip(TYPES, n)))
     print("wrote", path, os.path.getsize(path), "bytes")
 
